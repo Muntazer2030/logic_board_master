@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: buildDarkTheme(),
-      title: 'Flutter Demo',
+      title: 'BoardMaster',
       debugShowCheckedModeBanner: false,
       home: HomeScreen(),
     );

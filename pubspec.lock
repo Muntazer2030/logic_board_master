@@ -196,10 +196,10 @@ packages:
     dependency: "direct main"
     description:
       name: mqtt_client
-      sha256: b8dd9d227b1ef4f8d4fed33dfe362d567ad56a83f0c205334b2e82e88dab85e9
+      sha256: "41c8edd3bc8efc80c1c8ebfb40081c24d12d13085faca96b9280a624eca2d893"
       url: "https://pub.dev"
     source: hosted
-    version: "10.11.8"
+    version: "10.11.11"
   path:
     dependency: transitive
     description:

@@ -122,12 +122,12 @@ class DataManager {
     }
   ];
   List<Map<String, dynamic>> activeBoards = [
-    {"id": "ESP32_001", "name": "Bench #1", "status": "Online", "student": "Ali"},
-    {"id": "ESP32_002", "name": "Bench #2", "status": "Online", "student": "Sarah"},
-    {"id": "ESP32_003", "name": "Bench #3", "status": "Offline", "student": "--"},
-    {"id": "ESP32_004", "name": "Bench #4", "status": "Online", "student": "Noor"},
-    {"id": "ESP32_005", "name": "Bench #5", "status": "Online", "student": "Ahmed"},
-    {"id": "ESP32_006", "name": "Bench #6", "status": "Idle", "student": "Muntadher"},
+    {"id": "BOARD_001", "name": "Bench #1", "status": "Offline", "student": "---"},
+    {"id": "BOARD_002", "name": "Bench #2", "status": "Offline", "student": "---"},
+    {"id": "BOARD_003", "name": "Bench #3", "status": "Offline", "student": "---"},
+    {"id": "BOARD_004", "name": "Bench #4", "status": "Offline", "student": "---"},
+    {"id": "BOARD_005", "name": "Bench #5", "status": "Offline", "student": "---"},
+    {"id": "BOARD_006", "name": "Bench #6", "status": "Offline", "student": "---"},
   ];
 
  // 1. Load Data (Call this in HomeScreen initState)

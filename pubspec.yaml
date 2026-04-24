@@ -36,7 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   auto_size_text: ^3.0.0
   http: ^1.6.0
-  mqtt_client: ^10.11.8
+  mqtt_client: ^10.11.11
   shared_preferences: ^2.5.4
 
 dev_dependencies:
