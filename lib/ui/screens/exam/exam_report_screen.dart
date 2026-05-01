@@ -6,118 +6,251 @@ class ExamReportScreen extends StatelessWidget {
   final Map<String, dynamic> examData;
   final String studentName;
 
-  const ExamReportScreen({super.key, required this.examData, required this.studentName});
+  const ExamReportScreen({
+    super.key,
+    required this.examData,
+    required this.studentName,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final String examName = examData['examName'];
-    final int grade = examData['grade'];
-    final String date = examData['date'];
-    final Map<String, dynamic> answers = examData['answers'];
-    bool passed = grade >= 50;
+    final String examName = examData['examName'] ?? "Unknown Exam";
+
+    // NEW: Get the detailed scoring variables
+    final double score = (examData['score'] as num?)?.toDouble() ?? 0.0;
+    final double totalScore =
+        (examData['totalScore'] as num?)?.toDouble() ?? 100.0;
+    final double percentage =
+        (examData['percentage'] as num?)?.toDouble() ??
+        ((score / totalScore) * 100);
+
+    final String date = examData['date'] ?? "N/A";
+    final List<dynamic> detailedAnswers =
+        examData['details'] ?? examData['answers'] ?? [];
+
+    // Check pass/fail using the percentage
+    bool passed = percentage >= 50;
 
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: darkColor,
-        title: TextWidget(text: "Exam Report", color: whiteColor, textSize: 29, isTitle: true),
+        title: TextWidget(
+          text: "Exam Report",
+          color: whiteColor,
+          textSize: 29,
+          isTitle: true,
+        ),
         centerTitle: true,
         leading: BackButton(color: whiteColor),
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             // Summary Card
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(25),
+              padding: const EdgeInsets.all(25),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: passed ? [Colors.green.shade900, darkColor] : [Colors.red.shade900, darkColor],
+                  colors: passed
+                      ? [Colors.green.shade900, darkColor]
+                      : [Colors.red.shade900, darkColor],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 5))],
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black45,
+                    blurRadius: 10,
+                    offset: Offset(0, 5),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
-                  TextWidget(text: studentName, color: whiteColor, textSize: 29, isTitle: true),
-                  SizedBox(height: 10),
-                  Text(examName, style: TextStyle(color: whiteColor2, fontSize: 23)),
+                  TextWidget(
+                    text: studentName,
+                    color: whiteColor,
+                    textSize: 29,
+                    isTitle: true,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    examName,
+                    style: TextStyle(color: whiteColor2, fontSize: 23),
+                  ),
                   SizedBox(height: 5),
-                  Text(date, style: TextStyle(color: whiteColor2, fontSize: 18)),
-                  SizedBox(height: 20),
-                  Text("$grade / 100", style: TextStyle(fontSize: 52, fontWeight: FontWeight.bold, color: whiteColor)),
+                  Text(
+                    date,
+                    style: TextStyle(color: whiteColor2, fontSize: 18),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // NEW: Display Percentage prominently
+                  Text(
+                    "${percentage.toStringAsFixed(1)}%",
+                    style: TextStyle(
+                      fontSize: 52,
+                      fontWeight: FontWeight.bold,
+                      color: whiteColor,
+                    ),
+                  ),
+
+                  // NEW: Display Raw Score underneath
+                  Text(
+                    "${score.toStringAsFixed(1)} / ${totalScore.toStringAsFixed(1)} Points",
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: whiteColor2,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),
 
-            SizedBox(height: 30),
+            const SizedBox(height: 30),
 
             // Answers List
             Align(
               alignment: Alignment.centerLeft,
-              child: TextWidget(text: "Detailed Responses", color: whiteColor, textSize: 26, isTitle: true),
+              child: TextWidget(
+                text: "Detailed Responses",
+                color: whiteColor,
+                textSize: 26,
+                isTitle: true,
+              ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 15),
 
-            ListView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: answers.length,
-              itemBuilder: (context, index) {
-                String key = answers.keys.elementAt(index);
-                dynamic value = answers[key];
+            if (detailedAnswers.isEmpty)
+              Text(
+                "No detailed responses available.",
+                style: TextStyle(color: whiteColor2, fontSize: 18),
+              )
+            else
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: detailedAnswers.length,
+                itemBuilder: (context, index) {
+                  final question = detailedAnswers[index];
 
-                return Container(
-                  margin: EdgeInsets.only(bottom: 20),
-                  padding: EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: darkColor,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: whiteColor2.withOpacity(0.1)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(key, style: TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold, fontSize: 21)),
-                      Divider(color: whiteColor2.withOpacity(0.2)),
-                      SizedBox(height: 5),
-                      if (value is String)
-                        Text(value, style: TextStyle(color: whiteColor, fontSize: 21))
-                      else if (value is List)
-                        _buildCircuitTable(value)
-                      else
-                        Text("Unknown Data", style: TextStyle(color: Colors.red, fontSize: 18))
-                    ],
-                  ),
-                );
-              },
-            )
+                  // Extracting data based on the new API payload
+                  final String qText =
+                      question['questionText'] ?? "Question ${index + 1}";
+                  final dynamic sAnswer = question['studentAnswer'];
+                  final dynamic eAnswer = question['expectedAnswer'];
+                  final bool isCorrect = question['isCorrect'] == true;
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 20),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: darkColor,
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: isCorrect
+                            ? Colors.greenAccent.withOpacity(0.3)
+                            : Colors.redAccent.withOpacity(0.3),
+                        width: 2,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Question Text & Status Icon
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                "Q${index + 1}: $qText",
+                                style: const TextStyle(
+                                  color: Colors.blueAccent,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 21,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              isCorrect ? Icons.check_circle : Icons.cancel,
+                              color: isCorrect
+                                  ? Colors.greenAccent
+                                  : Colors.redAccent,
+                              size: 28,
+                            ),
+                          ],
+                        ),
+                        Divider(color: whiteColor2.withOpacity(0.2)),
+                        const SizedBox(height: 5),
+
+                        // Student's Answer
+                        Text(
+                          "Student Answer:",
+                          style: TextStyle(color: whiteColor2, fontSize: 16),
+                        ),
+                        const SizedBox(height: 4),
+                        _renderAnswer(sAnswer),
+
+                        // Expected Answer (Only shown if incorrect, to save space)
+                        if (!isCorrect) ...[
+                          const SizedBox(height: 15),
+                          Text(
+                            "Expected Answer:",
+                            style: TextStyle(color: whiteColor2, fontSize: 16),
+                          ),
+                          const SizedBox(height: 4),
+                          _renderAnswer(eAnswer),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
           ],
         ),
       ),
     );
   }
 
+  // Helper to render either text or the truth table gracefully
+  Widget _renderAnswer(dynamic answerData) {
+    if (answerData == null) {
+      return const Text(
+        "Skipped / No Answer",
+        style: TextStyle(color: Colors.orangeAccent, fontSize: 19),
+      );
+    } else if (answerData is List) {
+      return _buildCircuitTable(answerData);
+    } else {
+      return Text(
+        answerData.toString(),
+        style: TextStyle(color: whiteColor, fontSize: 19),
+      );
+    }
+  }
+
   // --- REWRITTEN TABLE BUILDER for Dynamic Keys ---
   Widget _buildCircuitTable(List<dynamic> data) {
-    if (data.isEmpty) return Text("No data", style: TextStyle(color: whiteColor2, fontSize: 18));
+    if (data.isEmpty)
+      return Text(
+        "No data",
+        style: TextStyle(color: whiteColor2, fontSize: 18),
+      );
 
-    // 1. Get all keys from the first row to determine columns
-    // Example: {"A":0, "B":0, "Y1":0} -> keys are A, B, Y1
     Map<String, dynamic> firstRow = data.first as Map<String, dynamic>;
     List<String> keys = firstRow.keys.toList();
 
-    // 2. Sort Keys: Put Inputs first, Outputs (Y*) last
     keys.sort((a, b) {
       bool aIsOutput = a.startsWith('Y');
       bool bIsOutput = b.startsWith('Y');
-      if (aIsOutput && !bIsOutput) return 1; // Y goes to right
-      if (!aIsOutput && bIsOutput) return -1; // Non-Y goes to left
-      return a.compareTo(b); // Alphabetical otherwise
+      if (aIsOutput && !bIsOutput) return 1;
+      if (!aIsOutput && bIsOutput) return -1;
+      return a.compareTo(b);
     });
 
     return SingleChildScrollView(
@@ -128,16 +261,15 @@ class ExamReportScreen extends StatelessWidget {
         dataRowMaxHeight: 50,
         border: TableBorder.all(color: whiteColor2.withOpacity(0.3), width: 1),
         columns: keys.map((key) {
-          // Color Outputs (Y1, Y2...) differently than Inputs (A, B...)
           bool isOutput = key.startsWith('Y');
           return DataColumn(
             label: Text(
-              key, 
+              key,
               style: TextStyle(
-                color: isOutput ? Colors.greenAccent : Colors.orangeAccent, 
-                fontSize: 18, 
-                fontWeight: FontWeight.bold
-              )
+                color: isOutput ? Colors.greenAccent : Colors.orangeAccent,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           );
         }).toList(),
@@ -147,10 +279,10 @@ class ExamReportScreen extends StatelessWidget {
               return DataCell(
                 Center(
                   child: Text(
-                    row[key].toString(), 
-                    style: TextStyle(color: whiteColor, fontSize: 18)
+                    row[key].toString(),
+                    style: TextStyle(color: whiteColor, fontSize: 18),
                   ),
-                )
+                ),
               );
             }).toList(),
           );
@@ -159,4 +291,3 @@ class ExamReportScreen extends StatelessWidget {
     );
   }
 }
-
