@@ -24,6 +24,7 @@ class _StartExamScreenState extends State<StartExamScreen> {
   @override
   void initState() {
     super.initState();
+    _dataManager.loadData(); // Load cached data first for instant UI
     if (widget.mqttService.isConnected) {
       isConnectedToMqtt = true;
       print("MQTT already connected → Subscribing to topic...");

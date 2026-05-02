@@ -130,7 +130,7 @@ class DataManager {
     {"id": "BOARD_006", "name": "Bench #6", "status": "Offline", "student": "---"},
   ];
 
- // 1. Load Data (Call this in HomeScreen initState)
+ // 1. Load Data 
   Future<void> loadData() async {
     final prefs = await SharedPreferences.getInstance();
     final String? examsJson = prefs.getString(_keyExams);
