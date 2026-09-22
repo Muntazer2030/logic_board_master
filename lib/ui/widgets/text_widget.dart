@@ -1,38 +1,42 @@
-import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+/// Simple text wrapper kept for compatibility with the existing screens.
+///
+/// It no longer uses AutoSizeText: shrinking text to fit made labels drop to a
+/// couple of pixels on small screens. Text now wraps or ellipsises at a size
+/// that stays readable, and respects the user's system text scale.
 class TextWidget extends StatelessWidget {
   const TextWidget({
     super.key,
-    this.isTextCenterd = false,
     required this.text,
-    required this.color,
     required this.textSize,
+    this.color,
+    this.isTextCenterd = false,
     this.isTitle = false,
     this.maxLines = 10,
+    this.overflow = TextOverflow.ellipsis,
   });
 
   final String text;
-  final Color color;
+  final Color? color;
   final double textSize;
   final bool isTextCenterd;
   final bool isTitle;
   final int maxLines;
+  final TextOverflow overflow;
 
   @override
   Widget build(BuildContext context) {
-    return AutoSizeText(
+    return Text(
       text,
-      minFontSize: 2,
       maxLines: maxLines,
-      textDirection: TextDirection.ltr,
+      overflow: overflow,
       textAlign: isTextCenterd ? TextAlign.center : TextAlign.start,
       style: TextStyle(
-        color: color,
-        overflow: TextOverflow.ellipsis,
+        color: color ?? Theme.of(context).colorScheme.onSurface,
         fontSize: textSize,
-        fontWeight: isTitle ? FontWeight.bold : FontWeight.normal,
+        height: 1.3,
+        fontWeight: isTitle ? FontWeight.w700 : FontWeight.w400,
       ),
     );
   }

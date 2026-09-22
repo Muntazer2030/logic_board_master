@@ -1,0 +1,237 @@
+[
+    {
+        "label": "lldb",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "lldb",
+        "description": "lldb",
+        "detail": "lldb",
+        "documentation": {}
+    },
+    {
+        "label": "hashlib",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "hashlib",
+        "description": "hashlib",
+        "detail": "hashlib",
+        "documentation": {}
+    },
+    {
+        "label": "json",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "json",
+        "description": "json",
+        "detail": "json",
+        "documentation": {}
+    },
+    {
+        "label": "os",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "os",
+        "description": "os",
+        "detail": "os",
+        "documentation": {}
+    },
+    {
+        "label": "sys",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "sys",
+        "description": "sys",
+        "detail": "sys",
+        "documentation": {}
+    },
+    {
+        "label": "serialization",
+        "importPath": "cryptography.hazmat.primitives",
+        "description": "cryptography.hazmat.primitives",
+        "isExtraImport": true,
+        "detail": "cryptography.hazmat.primitives",
+        "documentation": {}
+    },
+    {
+        "label": "x25519",
+        "importPath": "cryptography.hazmat.primitives.asymmetric",
+        "description": "cryptography.hazmat.primitives.asymmetric",
+        "isExtraImport": true,
+        "detail": "cryptography.hazmat.primitives.asymmetric",
+        "documentation": {}
+    },
+    {
+        "label": "Cipher",
+        "importPath": "cryptography.hazmat.primitives.ciphers",
+        "description": "cryptography.hazmat.primitives.ciphers",
+        "isExtraImport": true,
+        "detail": "cryptography.hazmat.primitives.ciphers",
+        "documentation": {}
+    },
+    {
+        "label": "algorithms",
+        "importPath": "cryptography.hazmat.primitives.ciphers",
+        "description": "cryptography.hazmat.primitives.ciphers",
+        "isExtraImport": true,
+        "detail": "cryptography.hazmat.primitives.ciphers",
+        "documentation": {}
+    },
+    {
+        "label": "modes",
+        "importPath": "cryptography.hazmat.primitives.ciphers",
+        "description": "cryptography.hazmat.primitives.ciphers",
+        "isExtraImport": true,
+        "detail": "cryptography.hazmat.primitives.ciphers",
+        "documentation": {}
+    },
+    {
+        "label": "proto",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "proto",
+        "description": "proto",
+        "detail": "proto",
+        "documentation": {}
+    },
+    {
+        "label": "custom_prov",
+        "importPath": "prov",
+        "description": "prov",
+        "isExtraImport": true,
+        "detail": "prov",
+        "documentation": {}
+    },
+    {
+        "label": "wifi_prov",
+        "importPath": "prov",
+        "description": "prov",
+        "isExtraImport": true,
+        "detail": "prov",
+        "documentation": {}
+    },
+    {
+        "label": "security1",
+        "importPath": "security",
+        "description": "security",
+        "isExtraImport": true,
+        "detail": "security",
+        "documentation": {}
+    },
+    {
+        "label": "handle_new_rx_page",
+        "kind": 2,
+        "importPath": "ios.Flutter.ephemeral.flutter_lldb_helper",
+        "description": "ios.Flutter.ephemeral.flutter_lldb_helper",
+        "peekOfCode": "def handle_new_rx_page(frame: lldb.SBFrame, bp_loc, extra_args, intern_dict):\n    \"\"\"Intercept NOTIFY_DEBUGGER_ABOUT_RX_PAGES and touch the pages.\"\"\"\n    base = frame.register[\"x0\"].GetValueAsAddress()\n    page_len = frame.register[\"x1\"].GetValueAsUnsigned()\n    # Note: NOTIFY_DEBUGGER_ABOUT_RX_PAGES will check contents of the\n    # first page to see if handled it correctly. This makes diagnosing\n    # misconfiguration (e.g. missing breakpoint) easier.\n    data = bytearray(page_len)\n    data[0:8] = b'IHELPED!'\n    error = lldb.SBError()",
+        "detail": "ios.Flutter.ephemeral.flutter_lldb_helper",
+        "documentation": {}
+    },
+    {
+        "label": "DeviceSimulator",
+        "kind": 6,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "class DeviceSimulator:\n    \"\"\"The board's side: protocomm security 1 plus the prov-config and\n    lab-config endpoints, mirroring components/protocomm/src/security/\n    security1.c and our ble_provisioning.c.\"\"\"\n    def __init__(self):\n        self.private = x25519.X25519PrivateKey.from_private_bytes(DEVICE_PRIVATE)\n        self.public = raw_public(self.private)\n        self.cipher = None\n        self.client_public = None\n        self.status_polls = 0",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "raw_public",
+        "kind": 2,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "def raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\nclass DeviceSimulator:\n    \"\"\"The board's side: protocomm security 1 plus the prov-config and\n    lab-config endpoints, mirroring components/protocomm/src/security/\n    security1.c and our ble_provisioning.c.\"\"\"\n    def __init__(self):\n        self.private = x25519.X25519PrivateKey.from_private_bytes(DEVICE_PRIVATE)",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "main",
+        "kind": 2,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "def main():\n    # Pin the reference client's otherwise random key.\n    fixed = x25519.X25519PrivateKey.from_private_bytes(CLIENT_PRIVATE)\n    security1.X25519PrivateKey.generate = staticmethod(lambda: fixed)\n    device = DeviceSimulator()\n    steps = []\n    def exchange(endpoint, request_text):\n        request = request_text.encode(\"latin-1\")\n        response = device.handle(endpoint, request)\n        steps.append({\"endpoint\": endpoint, \"request\": request.hex(), \"response\": response.hex()})",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "IDF_PATH",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "IDF_PATH = os.environ.get(\"IDF_PATH\")\nif not IDF_PATH:\n    sys.exit(\"Set IDF_PATH to an ESP-IDF 5.x checkout first.\")\nsys.path.insert(0, os.path.join(IDF_PATH, \"tools\", \"esp_prov\"))\nimport proto  # noqa: E402  (ESP-IDF's generated protobuf modules)\nfrom prov import custom_prov, wifi_prov  # noqa: E402\nfrom security import security1  # noqa: E402\nHERE = os.path.dirname(os.path.abspath(__file__))\nPOP = \"logic123\"\nSSID = \"Lab-WiFi\"",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "HERE",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "HERE = os.path.dirname(os.path.abspath(__file__))\nPOP = \"logic123\"\nSSID = \"Lab-WiFi\"\nPASSPHRASE = \"correct horse\"\nLAB_CONFIG = '{\"broker\":\"192.168.0.110\",\"port\":1883,\"id\":\"BOARD_003\"}'\nCLIENT_PRIVATE = bytes(range(1, 33))\nDEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "POP",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "POP = \"logic123\"\nSSID = \"Lab-WiFi\"\nPASSPHRASE = \"correct horse\"\nLAB_CONFIG = '{\"broker\":\"192.168.0.110\",\"port\":1883,\"id\":\"BOARD_003\"}'\nCLIENT_PRIVATE = bytes(range(1, 33))\nDEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "SSID",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "SSID = \"Lab-WiFi\"\nPASSPHRASE = \"correct horse\"\nLAB_CONFIG = '{\"broker\":\"192.168.0.110\",\"port\":1883,\"id\":\"BOARD_003\"}'\nCLIENT_PRIVATE = bytes(range(1, 33))\nDEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "PASSPHRASE",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "PASSPHRASE = \"correct horse\"\nLAB_CONFIG = '{\"broker\":\"192.168.0.110\",\"port\":1883,\"id\":\"BOARD_003\"}'\nCLIENT_PRIVATE = bytes(range(1, 33))\nDEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\nclass DeviceSimulator:",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "LAB_CONFIG",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "LAB_CONFIG = '{\"broker\":\"192.168.0.110\",\"port\":1883,\"id\":\"BOARD_003\"}'\nCLIENT_PRIVATE = bytes(range(1, 33))\nDEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\nclass DeviceSimulator:\n    \"\"\"The board's side: protocomm security 1 plus the prov-config and",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "CLIENT_PRIVATE",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "CLIENT_PRIVATE = bytes(range(1, 33))\nDEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\nclass DeviceSimulator:\n    \"\"\"The board's side: protocomm security 1 plus the prov-config and\n    lab-config endpoints, mirroring components/protocomm/src/security/",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "DEVICE_PRIVATE",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "DEVICE_PRIVATE = bytes(range(101, 133))\nDEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\nclass DeviceSimulator:\n    \"\"\"The board's side: protocomm security 1 plus the prov-config and\n    lab-config endpoints, mirroring components/protocomm/src/security/\n    security1.c and our ble_provisioning.c.\"\"\"",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    },
+    {
+        "label": "DEVICE_RANDOM",
+        "kind": 5,
+        "importPath": "test.fixtures.make_provisioning_transcript",
+        "description": "test.fixtures.make_provisioning_transcript",
+        "peekOfCode": "DEVICE_RANDOM = bytes(range(200, 216))\ndef raw_public(private):\n    return private.public_key().public_bytes(\n        serialization.Encoding.Raw, serialization.PublicFormat.Raw\n    )\nclass DeviceSimulator:\n    \"\"\"The board's side: protocomm security 1 plus the prov-config and\n    lab-config endpoints, mirroring components/protocomm/src/security/\n    security1.c and our ble_provisioning.c.\"\"\"\n    def __init__(self):",
+        "detail": "test.fixtures.make_provisioning_transcript",
+        "documentation": {}
+    }
+]

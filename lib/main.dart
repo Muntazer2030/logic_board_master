@@ -1,216 +1,102 @@
-import 'package:boardmaster/const/colors.dart';
-import 'package:boardmaster/ui/screens/home/home_screen.dart';
-import 'package:boardmaster/services/api.dart'; // Make sure this path matches your Api file
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import 'const/colors.dart';
+import 'services/api.dart';
+import 'services/api_service.dart';
+import 'services/app_config.dart';
+import 'services/lab_discovery.dart';
+import 'ui/screens/auth/login_screen.dart';
+import 'ui/screens/dashboard/dashboard_screen.dart';
+import 'ui/widgets/common.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppConfig.load();
+  // Not awaited: finding the lab host must never hold up the first frame.
+  unawaited(LabDiscovery.autoConfigure());
+  runApp(const BoardMasterApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class BoardMasterApp extends StatefulWidget {
+  const BoardMasterApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: buildDarkTheme(),
-      title: 'BoardMaster',
-      debugShowCheckedModeBanner: false,
-      home: const AuthWrapper(),
-    );
-  }
+  State<BoardMasterApp> createState() => _BoardMasterAppState();
 }
 
-class AuthWrapper extends StatefulWidget {
-  const AuthWrapper({super.key});
+class _BoardMasterAppState extends State<BoardMasterApp> {
+  final Api api = Api();
 
-  @override
-  State<AuthWrapper> createState() => _AuthWrapperState();
-}
-
-class _AuthWrapperState extends State<AuthWrapper> {
-  final Api _api = Api();
-  
-  bool _isLoggedIn = false;
-  bool _isLoading = false;
-  bool _isInitializing = true; // NEW: To show a loading screen while checking storage
-
-  final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
-  // NEW: Check for saved login info when the app starts
   @override
   void initState() {
     super.initState();
-    _checkSavedLogin();
-  }
-
-  Future<void> _checkSavedLogin() async {
-    bool hasToken = await _api.tryAutoLogin();
-    if (hasToken) {
-      setState(() => _isLoggedIn = true);
-    }
-    // Finished checking storage, remove the loading screen
-    setState(() => _isInitializing = false);
-  }
-
-  // NEW: The logout function we will pass to the HomeScreen
-  void _performLogout() async {
-    await _api.logout();
-    setState(() {
-      _isLoggedIn = false;
-      _usernameController.clear();
-      _passwordController.clear();
-    });
-  }
-
-  Future<void> _performLogin() async {
-    if (_usernameController.text.trim().isEmpty || _passwordController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter both username and password")),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    final result = await _api.login(
-      _usernameController.text.trim(),
-      _passwordController.text.trim(),
-    );
-
-    setState(() => _isLoading = false);
-
-    if (result == "Login successful") {
-      setState(() => _isLoggedIn = true);
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.toString()), backgroundColor: Colors.redAccent),
-      );
-    }
+    ApiService.onUnauthorized = () {
+      if (api.isLoggedIn) api.logout();
+    };
   }
 
   @override
   void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
+    ApiService.onUnauthorized = null;
+    api.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Show a blank loading screen while checking shared preferences
-    if (_isInitializing) {
-      return  Scaffold(
-        backgroundColor: backgroundColor,
-        body: Center(child: CircularProgressIndicator(color: Colors.blueAccent)),
-      );
-    }
-
-    if (_isLoggedIn) {
-      // Pass the api AND the logout callback to HomeScreen
-      return HomeScreen(api: _api, onLogout: _performLogout); 
-    }
-
-    // ... (Keep your existing Scaffold login form UI code exactly as it was)
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(30.0),
-          child: Container(
-            padding: const EdgeInsets.all(25.0),
-            decoration: BoxDecoration(
-              color: darkColor, // Uses your custom dark card color
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.blueAccent.withOpacity(0.3)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.admin_panel_settings, size: 80, color: Colors.blueAccent),
-                const SizedBox(height: 20),
-                const Text(
-                  "Master Login",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 30),
-                
-                // Username Field
-                TextField(
-                  controller: _usernameController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: "Username",
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    prefixIcon: const Icon(Icons.person, color: Colors.white70),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: Colors.blueAccent),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                
-                // Password Field
-                TextField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: "Password",
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    prefixIcon: const Icon(Icons.lock, color: Colors.white70),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.3)),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: Colors.blueAccent),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 30),
-                
-                // Login Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueAccent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    onPressed: _isLoading ? null : _performLogin,
-                    child: _isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                            "Login",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return MaterialApp(
+      title: 'BoardMaster',
+      theme: buildDarkTheme(),
+      debugShowCheckedModeBanner: false,
+      home: RootGate(api: api),
     );
+  }
+}
+
+class RootGate extends StatefulWidget {
+  const RootGate({super.key, required this.api});
+
+  final Api api;
+
+  @override
+  State<RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<RootGate> {
+  bool _restoring = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.api.addListener(_onSessionChanged);
+    _restore();
+  }
+
+  @override
+  void dispose() {
+    widget.api.removeListener(_onSessionChanged);
+    super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _restore() async {
+    await widget.api.tryAutoLogin();
+    if (mounted) setState(() => _restoring = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_restoring) {
+      return const Scaffold(body: LoadingState(message: 'Restoring your session...'));
+    }
+    if (!widget.api.isLoggedIn) {
+      return LoginScreen(api: widget.api);
+    }
+    return DashboardScreen(api: widget.api);
   }
 }
